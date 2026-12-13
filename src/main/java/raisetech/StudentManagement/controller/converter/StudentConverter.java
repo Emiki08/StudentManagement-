@@ -17,6 +17,7 @@ import raisetech.StudentManagement.domain.StudentDetail;
 @Component
 public class StudentConverter {
 
+
   /**
    * 受講生に紐づく受講生コース情報をマッピングする。
    * 受講生コース情報は受講生に対して複数存在するのでループを回して受講生詳細情報を組み立てる。
@@ -41,4 +42,5 @@ public class StudentConverter {
     });
     return studentDetails;
   }
+
 }

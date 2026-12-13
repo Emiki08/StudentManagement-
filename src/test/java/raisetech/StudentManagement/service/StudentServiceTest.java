@@ -16,10 +16,15 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import raisetech.StudentManagement.controller.converter.StudentConverter;
+import raisetech.StudentManagement.data.ApplicationStatus;
 import raisetech.StudentManagement.data.Student;
 import raisetech.StudentManagement.data.StudentCourse;
 import raisetech.StudentManagement.domain.StudentDetail;
 import raisetech.StudentManagement.repository.StudentRepository;
+import raisetech.StudentManagement.repository.ApplicationStatusRepository;
+import static org.mockito.ArgumentMatchers.any;
+import org.mockito.ArgumentCaptor;
+
 
 @ExtendWith(MockitoExtension.class)
 class StudentServiceTest {
@@ -30,13 +35,15 @@ class StudentServiceTest {
   @Mock
   private StudentConverter converter;
 
+  @Mock
+  private ApplicationStatusRepository applicationStatusRepository;
+
   private StudentService sut;
 
   @BeforeEach
   void before() {
-    sut = new StudentService(repository, converter);
+    sut = new StudentService(repository, converter, applicationStatusRepository);
   }
-
 
   @Test
   void 受講生詳細の一覧検索_リポジトリとコンバーターの処理が適切に呼び出せていること() {
@@ -137,5 +144,38 @@ class StudentServiceTest {
     verify(repository, times(1)).updateStudent(student);
     verify(repository, times(1)).updateStudentCourse(studentCourse);
   }
+  @Test
+  void 受講生登録_申込状況が仮申込で登録されること() {
 
+    // 事前準備
+    Student student = new Student();
+    StudentCourse studentCourse = new StudentCourse();
+
+    List<StudentCourse> studentCourseList = new ArrayList<>();
+    studentCourseList.add(studentCourse);
+
+    StudentDetail studentDetail = new StudentDetail(student, studentCourseList);
+
+    // コース登録時に自動採番されたIDを模擬する
+    Mockito.doAnswer(invocation -> {
+      StudentCourse registeredCourse = invocation.getArgument(0);
+      registeredCourse.setId(123);
+      return null;
+    }).when(repository).registerStudentCourse(any(StudentCourse.class));
+
+    // 実行
+    sut.registerStudent(studentDetail);
+
+    // 検証
+    ArgumentCaptor<ApplicationStatus> captor =
+        ArgumentCaptor.forClass(ApplicationStatus.class);
+
+    verify(applicationStatusRepository, times(1))
+        .registerApplicationStatus(captor.capture());
+
+    ApplicationStatus actual = captor.getValue();
+
+    assertEquals("仮申込", actual.getApplicationStatus());
+    assertEquals(123, actual.getStudentCourseId());
+  }
 }

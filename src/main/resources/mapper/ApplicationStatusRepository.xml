@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="raisetech.StudentManagement.repository.ApplicationStatusRepository">
+
+  <!-- 申込状況の全件検索 -->
+  <select id="searchApplicationStatusList"
+    resultType="raisetech.StudentManagement.data.ApplicationStatus">
+    SELECT
+    id,
+    student_course_id AS studentCourseId,
+    application_status AS applicationStatus
+    FROM application_statuses
+  </select>
+
+  <!-- 申込状況の新規登録 -->
+  <insert id="registerApplicationStatus"
+    useGeneratedKeys="true"
+    keyProperty="id">
+    INSERT INTO application_statuses
+    (student_course_id, application_status)
+    VALUES
+    (#{studentCourseId}, #{applicationStatus})
+  </insert>
+
+  <!-- 申込状況の更新 -->
+  <update id="updateApplicationStatus">
+    UPDATE application_statuses
+    SET application_status = #{applicationStatus}
+    WHERE student_course_id = #{studentCourseId}
+  </update>
+
+</mapper>
