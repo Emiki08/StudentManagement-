@@ -1,6 +1,7 @@
 package  raisetech.StudentManagement.service;
 
-
+import raisetech.StudentManagement.data.ApplicationStatus;
+import raisetech.StudentManagement.repository.ApplicationStatusRepository;
 import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +13,8 @@ import raisetech.StudentManagement.data.StudentCourse;
 import raisetech.StudentManagement.domain.StudentDetail;
 import raisetech.StudentManagement.repository.StudentRepository;
 
+
+
 /**
  * 受講生情報を取り扱うサービスです。
  * 受講生の検索や登録・更新処理を行います。
@@ -21,12 +24,14 @@ public class StudentService {
 
   private StudentRepository repository;
   private StudentConverter converter;
-
+  private ApplicationStatusRepository applicationStatusRepository;
 
   @Autowired
-  public StudentService(StudentRepository repository, StudentConverter converter ) {
+  public StudentService(StudentRepository repository, StudentConverter converter,
+      ApplicationStatusRepository applicationStatusRepository) {
     this.repository = repository;
     this.converter = converter;
+    this.applicationStatusRepository = applicationStatusRepository;
   }
 
   /**
@@ -56,9 +61,17 @@ public class StudentService {
   public StudentDetail registerStudent(StudentDetail studentDetail) {
     Student student = studentDetail.getStudent();
     repository.registerStudent(student);
+
     studentDetail.getStudentCourseList().forEach(studentCourse -> {
       initStudentsCourse(studentCourse, student);
       repository.registerStudentCourse(studentCourse);
+
+      ApplicationStatus applicationStatus = new ApplicationStatus();
+      applicationStatus.setStudentCourseId(studentCourse.getId());
+      applicationStatus.setApplicationStatus("仮申込");
+
+      applicationStatusRepository.registerApplicationStatus(applicationStatus);
+
     });
     return  studentDetail;
   }
@@ -102,4 +115,6 @@ public class StudentService {
     List<StudentCourse> studentCourse = repository.searchStudentCourse(id);
     return new StudentDetail(student,studentCourse);
   }
+
+
 }

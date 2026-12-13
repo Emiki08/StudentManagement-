@@ -1,5 +1,6 @@
 package raisetech.StudentManagement.domain;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -10,6 +11,7 @@ import raisetech.StudentManagement.data.StudentCourse;
 import jakarta.validation.Valid;
 
 
+@Schema(description = "受講生詳細")
 @Getter
 @Setter
 @NoArgsConstructor
